@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>KubeSOC: building an AI SOC analyst on Kubernetes</title>
+<meta name="claude:search" content="An interactive dark 3D presentation website for a conference talk on KubeSOC, an AI security investigation system on Kubernetes. A camera flies through a glowing architecture of seven blocks, each block becoming a slide. Resembles a cinematic keynote or 3D slide deck.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060c;--bl:#2e9bff;--cy:#00e5ff;--g:#3dff9a;--a:#ffb547;--r:#ff5470;--t:#e8f1ff;--m:#8fa3bf;--gl:rgba(10,20,38,.72)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--t);font:16px/1.5 Sora,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;perspective:1400px;perspective-origin:50% 45%;overflow:hidden;background:radial-gradient(ellipse at 75% 10%,#0d2a55 0,transparent 55%),radial-gradient(ellipse at 10% 100%,#06382c 0,transparent 50%),var(--bg)}
+#world{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.65,0,.2,1)}
+#world *{transform-style:preserve-3d}
+.floor{position:absolute;left:-2400px;top:-1300px;width:4800px;height:2600px;transform:translateY(95px) rotateX(90deg);background-image:linear-gradient(rgba(46,155,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(46,155,255,.22) 1px,transparent 1px);background-size:100px 100px;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
+.beam{position:absolute;left:0;top:0;height:4px;margin-top:-2px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(46,155,255,.15),rgba(0,229,255,.55))}
+.beam i{position:absolute;top:-4px;left:0;width:30px;height:12px;border-radius:9px;background:var(--g);box-shadow:0 0 24px 6px var(--g);animation:fly 2.6s linear infinite}
+@keyframes fly{to{left:calc(100% - 30px)}}
+.node{position:absolute;left:0;top:0}
+.lift{transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.node.on .lift{transform:translateY(-34px)}
+.cube{width:0;height:0;animation:fl 5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-12px)}}
+.f{position:absolute;left:0;top:0;display:grid;place-content:center;text-align:center;background:linear-gradient(145deg,rgba(18,40,72,.88),rgba(8,16,30,.9));border:1.5px solid rgba(46,155,255,.7);box-shadow:inset 0 0 34px rgba(46,155,255,.28),0 0 30px rgba(46,155,255,.18);font-weight:800;font-size:23px;backface-visibility:hidden;transition:border-color .8s,box-shadow .8s}
+.f small{display:block;font:400 12px/1.3 'JetBrains Mono',monospace;color:var(--m);margin-top:4px;padding:0 10px}
+.node.on .f{border-color:var(--g);box-shadow:inset 0 0 40px rgba(61,255,154,.4),0 0 60px rgba(61,255,154,.45);color:var(--g)}
+.fr{width:200px;height:110px;transform:translate(-50%,-50%) translateZ(80px)}
+.bk{width:200px;height:110px;transform:translate(-50%,-50%) rotateY(180deg) translateZ(80px)}
+.lf{width:160px;height:110px;transform:translate(-50%,-50%) rotateY(-90deg) translateZ(100px)}
+.rt{width:160px;height:110px;transform:translate(-50%,-50%) rotateY(90deg) translateZ(100px)}
+.tp{width:200px;height:160px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(55px)}
+.dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);opacity:.7}
+#brand{position:fixed;left:calc(24px + env(safe-area-inset-left,0px));top:calc(20px + env(safe-area-inset-top,0px));z-index:5;font-weight:800;letter-spacing:.02em}
+#brand span{color:var(--m);font-weight:400;margin-left:10px;font-size:13px}
+#panel{position:fixed;z-index:4;left:calc(4vw + env(safe-area-inset-left,0px));bottom:12vh;width:min(560px,44vw);max-height:76vh;overflow:auto;padding:28px 30px;background:var(--gl);border:1px solid rgba(46,155,255,.35);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+#panel.in{opacity:1;transform:none}
+#panel.hero{background:none;border:0;backdrop-filter:none;padding:0;bottom:22vh;width:min(720px,52vw)}
+#panel.wide{width:min(760px,54vw)}
+h1{font-size:clamp(40px,6.2vw,88px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(24px,2.6vw,34px);line-height:1.15;font-weight:800;margin-bottom:18px;letter-spacing:-.01em}
+h3{font-size:17px;margin-bottom:4px;color:var(--cy)}
+p{color:var(--m);font-size:15px}
+.sub{font-size:clamp(18px,1.8vw,24px);color:var(--g);margin-top:18px}
+.hint{margin-top:30px;font-size:14px;color:var(--m)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g1{grid-template-columns:1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.c{padding:14px 16px;border:1px solid rgba(46,155,255,.3);border-radius:12px;background:rgba(14,26,46,.6)}
+.c.ok{border-color:var(--g)}.c.ok h3{color:var(--g)}.c.no{border-color:var(--r)}.c.no h3{color:var(--r)}.c.wa{border-color:var(--a)}.c.wa h3{color:var(--a)}
+.q{margin-top:16px;color:var(--g);font-style:italic;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 12px;border:1px solid rgba(46,155,255,.3);text-align:left}th{color:var(--cy);background:rgba(0,60,100,.4)}td:first-child{font-weight:600}
+pre{font:12.5px/1.5 'JetBrains Mono',monospace;background:#03060b;border:1px solid rgba(46,155,255,.3);border-radius:10px;padding:12px 14px;overflow:auto;margin-top:10px}
+.y{color:var(--cy)}.n{color:var(--r)}.k{color:var(--g)}
+ol.st{list-style:none;padding:0;display:grid;gap:8px;counter-reset:s}ol.st li{counter-increment:s;padding:8px 12px 8px 44px;position:relative;border:1px solid rgba(46,155,255,.3);border-radius:10px;background:rgba(14,26,46,.6)}ol.st li:before{content:counter(s);position:absolute;left:12px;color:var(--cy);font-family:'JetBrains Mono',monospace;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row b{padding:6px 12px;border:1px solid var(--cy);border-radius:20px;color:var(--cy);font-size:14px;font-weight:600}
+#ctl{position:fixed;z-index:5;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px}
+#dots{display:flex;gap:6px}#dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid var(--m);background:none;cursor:pointer}#dots button.on{background:var(--g);border-color:var(--g);box-shadow:0 0 10px var(--g)}
+.b{background:var(--gl);color:var(--t);border:1px solid rgba(46,155,255,.4);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+#notes{position:fixed;z-index:6;left:50%;bottom:78px;transform:translateX(-50%);width:min(680px,92vw);padding:14px 18px;background:rgba(4,6,12,.94);border:1px solid var(--cy);border-radius:12px;font-size:15px;display:none}
+#notes.show{display:block}
+@media (max-width:800px){#panel,#panel.wide,#panel.hero{left:0;right:0;width:100%;bottom:0;max-height:52vh;border-radius:18px 18px 0 0;padding:20px 20px calc(70px + env(safe-area-inset-bottom,0px))}#panel.hero{max-height:none;background:linear-gradient(transparent,rgba(4,6,12,.9) 40%);padding-top:60px}.grid,.g3{grid-template-columns:1fr}#brand span{display:none}#ctl{right:12px}#dots{display:none}}
+@media (prefers-reduced-motion:reduce){#world{transition-duration:.01s}.cube,.beam i{animation:none}#panel{transition:none}}
+</style></head><body>
+<div id="stage"><div id="world"></div></div>
+<div id="brand">KubeSOC<span>KSUG.AI · Nutanix Sydney · 15 Dec 2026</span></div>
+<section id="panel" aria-live="polite"></section>
+<div id="notes"></div>
+<div id="ctl"><div id="dots"></div><button class="b" id="nb">Notes</button><button class="b" id="pv" aria-label="Previous">Back</button><button class="b" id="nx" aria-label="Next">Next</button></div>
+<script>
+const N=['Alert','API','Orchestrator','Job','Investigator','AI engine','Report'];
+const SB=['Suspicious activity','Authenticated ingest','Creates Jobs','One per alert','Reads evidence','Rules and local LLM','For human review'];
+const P=[[-1100,200],[-700,-150],[-250,150],[200,-150],[650,150],[1100,-150],[1500,200]];
+const c=(h,p,k='')=>`<div class="c ${k}"><h3>${h}</h3><p>${p}</p></div>`;
+const tb=r=>'<table>'+r.map((x,i)=>'<tr>'+x.map(y=>i?`<td>${y}</td>`:`<th>${y}</th>`).join('')+'</tr>').join('')+'</table>';
+const S=[
+{c:[-1,50,-18,-2000],k:'hero',h:`<h1>Building an AI SOC analyst on Kubernetes</h1><div class="sub">From alert to automated investigation</div><div class="hint">Aditya Dattatreya · 15 December 2026 · Nutanix, Sydney<br>Scroll, swipe or use arrow keys to fly through the architecture.</div>`,n:'Imagine hundreds of security alerts a day. Each needs logs, events and correlation. What if we automated much of that, while staying inside security boundaries?'},
+{c:[0,42,25,-420],h:`<h2>Security alerts are easy. Investigating them is not.</h2><div class="grid">${c('Alert fatigue','Too many alerts competing for attention.')}${c('Manual investigation','Repetitive log and event collection.')}${c('Fragmented evidence','Information spread across multiple systems.')}${c('Slow triage','Analysts gather evidence instead of assessing threats.')}</div>`,n:"The challenge isn't detecting an event. It's understanding the context: app logs, Kubernetes events, workload metadata and related telemetry."},
+{c:[-1,55,0,-2000],h:`<h2>What if every alert could start its own investigation?</h2><div class="grid g1">${c('Detection','An external system identifies suspicious activity.')}${c('Investigation','Your AI agent collects and correlates evidence.')}${c('Decision','A human analyst determines what happens next.')}</div><div class="q">“The AI isn’t the security control plane. It is an investigation assistant operating within one.”</div>`,n:'This is the architecture. Every block you can see becomes its own slide as we fly through it.'},
+{c:[3,40,-30,-420],h:`<h2>Why Kubernetes Jobs?</h2>${tb([['Feature','Benefit'],['Independent execution','Separate investigation lifecycles'],['Resource limits','Bound CPU and memory'],['Retry policy','Control failed investigations'],['Execution deadlines','Prevent runaway workloads'],['Automatic cleanup','Remove Jobs after retention']])}<div class="q">Prototype: one Job per accepted alert. At higher volumes: queue + bounded worker pool, deduplication and backpressure.</div>`,n:'For a small or medium environment, a Job per alert is easy to understand and operate.'},
+{c:[4,40,20,-450],k:'wide',h:`<h2>Security architecture: least privilege</h2><div class="grid g3">${c('Alert sender','Sends an authenticated alert to the API.')}${c('Orchestrator ServiceAccount','Creates investigation Jobs in the SOC namespace.')}${c('Investigator ServiceAccount','Reads approved evidence in production. Cannot modify it.')}</div><div class="c wa" style="margin-top:12px">${'<h3>Prototype limitation</h3><p>One shared investigator ServiceAccount (not one identity per alert). Its Role is namespace-scoped; pods/log access applies across the bound production namespace. No Secret access or write verbs.</p>'}</div>`,n:'Be transparent: the Role is namespace-scoped, not per pod. Production: an evidence broker or per-investigation identities.'},
+{c:[4,30,-40,-380],h:`<h2>What can the AI actually access?</h2><div class="grid">${c('Allowed','Read pod metadata<br>Read container logs<br>Read Kubernetes events','ok')}${c('Denied','Read Secrets<br>Delete Pods<br>Modify Deployments<br>Modify RBAC','no')}</div><div class="q">An AI model should not inherit the permissions of the infrastructure it runs on.</div>`,n:'One of the most important principles in the talk.'},
+{c:[5,45,25,-420],k:'wide',h:`<h2>From raw telemetry to structured intelligence</h2><div class="row"><b>Collection</b><b>Normalisation</b><b>Correlation</b><b>Analysis</b><b>Reporting</b></div><pre><span class="y">{ "incident_id": "KSUG-001",
+  "pod": "payment-api", "namespace": "production",
+  "indicators": ["unusual outbound connection",
+                 "unexpected container activity"] }</span></pre><pre><span class="k">{ "assessment": "needs_review", "severity": "high",
+  "findings": ["Suspicious outbound activity detected"],
+  "human_review_required": true,
+  "remediation_executed": false }</span></pre><p style="margin-top:8px">Illustrative output. The implementation has its own report schema.</p>`,n:'Second JSON is illustrative.'},
+{c:[5,25,-35,-380],h:`<h2>AI should analyse evidence, not execute arbitrary commands</h2><div class="grid g3">${c('Rules','Detect predefined patterns.')}${c('LLM','Interprets evidence and summarises relationships.')}${c('Human','Confirms the findings justify action.')}</div><div class="grid g3" style="margin-top:12px">${c('Hallucination','Conclusions the evidence does not support.','wa')}${c('Prompt injection','Instructions hidden inside logs.','wa')}${c('Data exposure','Sensitive data sent to an external model.','wa')}</div><p style="margin-top:12px">Stack: Minikube · Docker · FastAPI · Python Kubernetes client · Ollama/Qwen 2.5 (optional) · JSON reports.</p><p style="margin-top:6px">If Ollama is unavailable, deterministic rule-based triage is used and labelled in the report.</p>`,n:'Local inference also lets us discuss data boundaries.'},
+{c:[-1,62,0,-1900],k:'demo',h:`<h2>Live demonstration</h2><ol class="st"><li>Payment API workload running</li><li>Simulated alert arrives</li><li>Investigation Job appears</li><li>Investigator collects evidence</li><li>Final analysis</li><li>RBAC permission tests</li></ol>`,n:'Watch the blocks light up in sequence. Then switch to the terminal.'},
+{c:[-1,68,12,-1800],k:'wide',h:`<h2>Terminal</h2><pre><span class="k">$ kubectl get jobs,pods -n soc -w
+$ kubectl logs job/investigate-ksug-001 -n soc
+$ kubectl auth can-i get pods/log -n production \\
+    --as=system:serviceaccount:soc:investigator</span>
+<span class="y">yes</span>
+<span class="k">$ kubectl auth can-i get secrets -n production --as=...</span>
+<span class="n">no</span>
+<span class="k">$ kubectl auth can-i delete pods -n production --as=...</span>
+<span class="n">no</span></pre><p style="margin-top:8px">For this demo, alert KSUG-001 creates job investigate-ksug-001. Commands assume namespace soc and the demo RoleBinding.</p>`,n:'Keep the real terminal visible.'},
+{c:[6,38,30,-420],h:`<h2>What could go wrong?</h2>${tb([['Threat','Mitigation'],['Prompt injection','Treat telemetry as untrusted'],['Hallucinations','Evidence-backed findings, human validation'],['Excessive permissions','RBAC and least privilege'],['Runaway investigations','Job deadlines and limits'],['Alert flooding','Rate limiting, queue backpressure'],['Data exposure','Redaction, controlled model access']])}`,n:'Telemetry is untrusted data.'},
+{c:[-1,35,40,-1900],h:`<h2>What would production look like?</h2><div class="row"><b>Kafka or message broker</b><b>Evidence broker</b><b>Per-investigation identity</b><b>Persistent incident storage</b><b>Prometheus and Grafana</b><b>Centralised audit logging</b><b>NetworkPolicies</b><b>Admission controls</b><b>Human-approved remediation</b></div>`,n:'What I would add beyond the prototype.'},
+{c:[-1,20,-10,-2100],h:`<h2>Key takeaways</h2><ol class="st"><li>Kubernetes provides a controlled execution environment.</li><li>AI automates evidence collection and investigation.</li><li>Human analysts retain decision-making authority.</li></ol><div class="q">“The objective isn’t to replace the SOC analyst. It’s to reduce the repetitive work that consumes their time, so they can focus on better security decisions.”</div>`,n:'Close here. Take questions.'}];
+const W=document.getElementById('world'),pn=document.getElementById('panel'),nt=document.getElementById('notes'),dt=document.getElementById('dots');
+let h='<div class="floor"></div>';
+for(let i=0;i<6;i++){const[a,b]=P[i],[x,z]=P[i+1],dx=x-a,dz=z-b,L=Math.hypot(dx,dz),g=Math.atan2(dz,dx)*180/Math.PI;h+=`<div class="beam" style="width:${L}px;transform:translate3d(${a}px,0,${b}px) rotateY(${-g}deg)"><i style="animation-delay:${-i*.7}s"></i></div>`}
+P.forEach((q,i)=>{h+=`<div class="node" id="n${i}" style="transform:translate3d(${q[0]}px,0,${q[1]}px)"><div class="lift"><div class="cube">${['fr','bk','lf','rt'].map(k=>`<div class="f ${k}">${N[i]}</div>`).join('')}<div class="f tp"><div>${N[i]}<small>${SB[i]}</small></div></div></div></div></div>`});
+for(let i=0;i<70;i++)h+=`<div class="dot" style="transform:translate3d(${Math.random()*3400-1400}px,${-Math.random()*700}px,${Math.random()*1600-800}px)"></div>`;
+W.innerHTML=h;
+S.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);dt.appendChild(b)});
+let cur=-1,tm,dm;
+function cam(s){const[f,rx,ry,dz]=s.c,vw=innerWidth,vh=innerHeight,m=vw<800,[x,z]=f<0?[200,0]:P[f];
+ const k=f<0?Math.max(0,(1500-vw)*1.2):Math.max(0,(700-vw)*.5),ox=m?0:vw*(f<0?.16:.2),oy=m?-vh*(f<0?.16:.2):0;
+ W.style.transform=`translate3d(${ox}px,${oy}px,${dz-k}px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${-x}px,0,${-z}px)`}
+function lit(a){N.forEach((_,i)=>document.getElementById('n'+i).classList.toggle('on',a.includes(i)))}
+function go(i,nohash){i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;cur=i;const s=S[i];
+ cam(s);clearTimeout(tm);clearInterval(dm);pn.classList.remove('in');
+ if(s.k=='demo'){let j=0;lit([]);dm=setInterval(()=>{j++;lit(N.map((_,x)=>x).filter(x=>x<j));if(j>7){j=0}},1100)}else lit(s.c[0]<0?(i==2?[0,1,2,3,4,5,6]:[]):[s.c[0]]);
+ tm=setTimeout(()=>{pn.className=(s.k||'');pn.innerHTML=s.h;pn.scrollTop=0;requestAnimationFrame(()=>pn.classList.add('in'))},350);
+ nt.textContent=s.n;[...dt.children].forEach((b,x)=>b.classList.toggle('on',x==i));
+ if(!nohash)history.replaceState(null,'','#s'+(i+1))}
+const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
+addEventListener('hashchange',()=>go(fromHash(),true));
+addEventListener('resize',()=>cam(S[cur]));
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key=='Home')go(0);else if(e.key=='End')go(S.length-1);else if(e.key=='n')nt.classList.toggle('show')});
+let lk=0;addEventListener('wheel',e=>{if(pn.contains(e.target)&&pn.scrollHeight>pn.clientHeight)return;const t=Date.now();if(t-lk<1100||Math.abs(e.deltaY)<20)return;lk=t;go(cur+(e.deltaY>0?1:-1))},{passive:true});
+let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1))},{passive:true});
+document.getElementById('nx').onclick=()=>go(cur+1);document.getElementById('pv').onclick=()=>go(cur-1);document.getElementById('nb').onclick=()=>nt.classList.toggle('show');
+go(fromHash(),true);
+</script></body></html>
